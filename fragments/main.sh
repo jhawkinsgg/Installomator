@@ -373,6 +373,9 @@ case $type in
     *InDmgInZip)
         installItemInDmgInZip
         ;;
+    pkgInDmgInZip)
+        installPkgInDmgInZip
+        ;;
     *)
         cleanupAndExit 99 "Cannot handle type $type" ERROR
         ;;
