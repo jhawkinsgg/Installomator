@@ -1,18 +1,12 @@
-davinciresolvestudio)
-    name="davinciresolvestudio"
-    appName="DaVinci Resolve Studio"
+davinciresolvestudio | \
+blackmagicdavinciresolvestudio)
+    name="DaVinci Resolve Studio"
+    appName="DaVinci Resolve/DaVinci Resolve.app"
     type="pkgInDmgInZip"
-    json_data=$(curl -fs 'https://www.blackmagicdesign.com/api/support/us/downloads.json')
-    LATEST=$(echo "$json_data" | jq -r '
-        .downloads[]
-        | select(.urls."Mac OS X" != null)
-        | select(.urls."Mac OS X"[].product == "davinci-resolve-studio")
-        | .urls."Mac OS X"[0]
-        | {version: "\(.major).\(.minor).\(.releaseNum)", downloadId: .downloadId, numeric: (.major * 10000 + .minor * 100 + .releaseNum)}
-        | @json' \
-        | jq -sr 'sort_by(.numeric) | reverse | .[0]')
-    appNewVersion=$(echo "$LATEST" | jq -r '.version')
-    DOWNLOAD_ID=$(echo "$LATEST" | jq -r '.downloadId')
-    downloadURL=$( curl --location "https://www.blackmagicdesign.com/api/register/us/download/$DOWNLOAD_ID" --header 'Content-Type: application/json;charset=UTF-8' --header 'User-Agent: Mozilla/5.0 (X11; Linux)' --data '{"country": "us", "product": "DaVinci Resolve Studio", "platform": "Mac OS X"}')
+    versionFeed=$(curl -fs https://www.blackmagicdesign.com/api/support/us/downloads.json)
+    downloadID=$(getJSONValue "${versionFeed}" ".downloads.find(item => item.name.includes('DaVinci Resolve Studio')).urls['Mac OS X'][0].downloadId")
+    downloadURL=$(curl --compressed -fsL --header "Content-Type: application/json;charset=UTF-8" --header "User-Agent: Mozilla/5.0" --data '{"country": "us", "platform": "Mac OS X", "product": "DaVinci Resolve Studio"}' "https://www.blackmagicdesign.com/api/register/us/download/${downloadID}")
+    appNewVersion=$(getJSONValue "${versionFeed}" ".downloads.find(item => item.name.includes('DaVinci Resolve Studio')).urls['Mac OS X'].map(version => [version.major, version.minor, version.releaseNum].join('.'))[0]")
+    blockingProcesses=( Resolve "DaVinci Control Panels Setup" "DaVinci Remote Monitor" "Fairlight Studio Utility" )
     expectedTeamID="9ZGFBWLSYP"
-;;
+    ;;
